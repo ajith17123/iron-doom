@@ -27,6 +27,14 @@
 	background: radial-gradient(circle at center, #092312 0%, #041008 50%, #000201 100%);
 }
 
+.bg-avengers {
+	background: radial-gradient(circle at center, #0d223f 0%, #07121f 50%, #02060b 100%);
+}
+
+.bg-doomsday {
+	background: radial-gradient(circle at center, #2d0a1f 0%, #13050b 50%, #040103 100%);
+}
+
 #three-container {
 	position: absolute;
 	top: 0;
@@ -103,6 +111,38 @@
 	-webkit-text-fill-color: transparent;
 	filter: drop-shadow(0 0 10px rgba(76, 175, 80, 0.7)) 
 	        drop-shadow(0 0 20px rgba(207, 216, 220, 0.4)) 
+	        drop-shadow(3px 3px 2px rgba(0, 0, 0, 0.95));
+}
+
+#title-avengers {
+	background: linear-gradient(
+		to bottom,
+		#fbf7ff 0%,
+		#d2e1ff 35%,
+		#5a8cff 55%,
+		#1f4aa3 75%,
+		#0b2147 100%
+	);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 0 10px rgba(90, 140, 255, 0.65))
+	        drop-shadow(0 0 20px rgba(209, 225, 255, 0.35))
+	        drop-shadow(3px 3px 2px rgba(0, 0, 0, 0.95));
+}
+
+#title-doomsday {
+	background: linear-gradient(
+		to bottom,
+		#fff6de 0%,
+		#f2c573 35%,
+		#b91c1c 55%,
+		#6b0f18 75%,
+		#2b0508 100%
+	);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 0 10px rgba(185, 28, 28, 0.7))
+	        drop-shadow(0 0 20px rgba(242, 197, 115, 0.34))
 	        drop-shadow(3px 3px 2px rgba(0, 0, 0, 0.95));
 }
 

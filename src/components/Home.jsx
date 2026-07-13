@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import '../assets/style/Home.css';
 import ironmanImg from '../assets/images/iron.jpg';
 import doctordoomImg from '../assets/images/doomm.jpg';
+import avengersImg from '../assets/images/ave4.jpg';
+import doomsdayImg from '../assets/images/ave2.jpg';
 
 
 const roundImageCorners = (img, radiusRatio, targetAspect) => {
@@ -102,41 +104,90 @@ const Home = () => {
         var width = 100;
         var height = 56;
 
-        var slide = new Slide(width, height, 'out');
-        var l1 = new THREE.ImageLoader();
-        l1.setCrossOrigin('Anonymous');
-        l1.load(ironmanImg, function(img) {
-          const roundedImg = roundImageCorners(img, 0.08, width / height);
-          slide.setImage(roundedImg);
+        var slideConfigs = [
+          { image: ironmanImg, titleId: 'title-ironman', bgId: 'bg-ironman' },
+          { image: doctordoomImg, titleId: 'title-doctordoom', bgId: 'bg-doctordoom' },
+          { image: avengersImg, titleId: 'title-avengers', bgId: 'bg-avengers' },
+          { image: doomsdayImg, titleId: 'title-doomsday', bgId: 'bg-doomsday' }
+        ];
+
+        var slides = [];
+
+        slideConfigs.forEach(function(config, index) {
+          var slide = new Slide(width, height, 'in');
+          // Initialize states: only index 0 is visible and converged, others are invisible and dispersed
+          slide.opacity = index === 0 ? 1 : 0;
+          slide.time = index === 0 ? slide.totalDuration : 0;
+          slide.material.transparent = true;
+
+          var loader = new THREE.ImageLoader();
+          loader.setCrossOrigin('Anonymous');
+          loader.load(config.image, function(img) {
+            const roundedImg = roundImageCorners(img, 0.08, width / height);
+            slide.setImage(roundedImg);
+          });
+
+          root.scene.add(slide);
+          slides.push(slide);
         });
-        root.scene.add(slide);
 
-        var slide2 = new Slide(width, height, 'in');
-        var l2 = new THREE.ImageLoader();
-        l2.setCrossOrigin('Anonymous');
-        l2.load(doctordoomImg, function(img) {
-          const roundedImg = roundImageCorners(img, 0.08, width / height);
-          slide2.setImage(roundedImg);
+        var titleElements = slideConfigs.map(function(config) {
+          return document.getElementById(config.titleId);
         });
-        root.scene.add(slide2);
 
-        var titleIronman = document.getElementById('title-ironman');
-        var titleDoctordoom = document.getElementById('title-doctordoom');
-        var bgIronman = document.getElementById('bg-ironman');
-        var bgDoctordoom = document.getElementById('bg-doctordoom');
+        var bgElements = slideConfigs.map(function(config) {
+          return document.getElementById(config.bgId);
+        });
 
-        if (titleIronman) TweenMax.set(titleIronman, { opacity: 1 });
-        if (titleDoctordoom) TweenMax.set(titleDoctordoom, { opacity: 0 });
-        if (bgIronman) TweenMax.set(bgIronman, { opacity: 1 });
-        if (bgDoctordoom) TweenMax.set(bgDoctordoom, { opacity: 0 });
+        titleElements.forEach(function(title, index) {
+          if (title) TweenMax.set(title, { opacity: index === 0 ? 1 : 0 });
+        });
 
-        var tl = new TimelineMax({repeat:-1, repeatDelay:3.0, yoyo: true});
-        tl.add(slide.transition(), 0);
-        tl.add(slide2.transition(), 0);
-        if (titleIronman) tl.to(titleIronman, 5.5, { opacity: 0, ease: Power0.easeInOut }, 0);
-        if (titleDoctordoom) tl.to(titleDoctordoom, 5.5, { opacity: 1, ease: Power0.easeInOut }, 0);
-        if (bgIronman) tl.to(bgIronman, 5.5, { opacity: 0, ease: Power0.easeInOut }, 0);
-        if (bgDoctordoom) tl.to(bgDoctordoom, 5.5, { opacity: 1, ease: Power0.easeInOut }, 0);
+        bgElements.forEach(function(bg, index) {
+          if (bg) TweenMax.set(bg, { opacity: index === 0 ? 1 : 0 });
+        });
+
+        var slideDuration = 5.5;
+        var staticDuration = 3.0;
+        var transitionDuration = 2.5;
+        var tl = new TimelineMax({ repeat: -1, repeatDelay: 0 });
+
+        slideConfigs.forEach(function(config, index) {
+          // Slide stays static until index * slideDuration + staticDuration,
+          // then transitions to nextIndex over transitionDuration.
+          var startTime = index * slideDuration + staticDuration;
+          var nextIndex = (index + 1) % slides.length;
+
+          var currentSlide = slides[index];
+          var nextSlide = slides[nextIndex];
+
+          // Current slide disperses (time from totalDuration to 0, opacity from 1 to 0)
+          tl.to(currentSlide, transitionDuration, { time: 0, ease: Power0.easeInOut }, startTime);
+          tl.to(currentSlide, transitionDuration, { opacity: 0, ease: Power0.easeInOut }, startTime);
+
+          // Next slide converges (time from 0 to totalDuration, opacity from 0 to 1)
+          tl.to(nextSlide, transitionDuration, { time: nextSlide.totalDuration, ease: Power0.easeInOut }, startTime);
+          tl.to(nextSlide, transitionDuration, { opacity: 1, ease: Power0.easeInOut }, startTime);
+
+          // Also animate the HTML titles and background overlays
+          var currentTitle = titleElements[index];
+          var currentBg = bgElements[index];
+          var nextTitle = titleElements[nextIndex];
+          var nextBg = bgElements[nextIndex];
+
+          if (currentTitle) {
+            tl.to(currentTitle, transitionDuration, { opacity: 0, ease: Power0.easeInOut }, startTime);
+          }
+          if (currentBg) {
+            tl.to(currentBg, transitionDuration, { opacity: 0, ease: Power0.easeInOut }, startTime);
+          }
+          if (nextTitle) {
+            tl.to(nextTitle, transitionDuration, { opacity: 1, ease: Power0.easeInOut }, startTime);
+          }
+          if (nextBg) {
+            tl.to(nextBg, transitionDuration, { opacity: 1, ease: Power0.easeInOut }, startTime);
+          }
+        });
 
         createTweenScrubber(tl);
 
@@ -289,13 +340,19 @@ const Home = () => {
         set: function (v) { this.material.uniforms['uTime'].value = v; }
       });
 
+      Object.defineProperty(Slide.prototype, 'opacity', {
+        get: function () { return this.material.uniforms['opacity'].value; },
+        set: function (v) {
+          if (this.material.uniforms['opacity']) {
+            this.material.uniforms['opacity'].value = v;
+          }
+          this.material.opacity = v;
+        }
+      });
+
       Slide.prototype.setImage = function(image) {
         this.material.uniforms.map.value.image = image;
         this.material.uniforms.map.value.needsUpdate = true;
-      };
-
-      Slide.prototype.transition = function() {
-        return TweenMax.fromTo(this, 5.5, {time:0.0}, {time:this.totalDuration, ease:Power0.easeInOut});
       };
 
       function SlideGeometry(model) {
@@ -425,10 +482,14 @@ const Home = () => {
     <div className="home-container">
       <div className="bg-overlay bg-ironman" id="bg-ironman"></div>
       <div className="bg-overlay bg-doctordoom" id="bg-doctordoom"></div>
+      <div className="bg-overlay bg-avengers" id="bg-avengers"></div>
+      <div className="bg-overlay bg-doomsday" id="bg-doomsday"></div>
       <div id="three-container" ref={containerRef}></div>
       <div className="title-container">
         <h1 id="title-ironman" className="slide-title">Iron Man</h1>
         <h1 id="title-doctordoom" className="slide-title">Doctor Doom</h1>
+        <h1 id="title-avengers" className="slide-title">Avengers</h1>
+        <h1 id="title-doomsday" className="slide-title">Doomsday</h1>
       </div>
       <div id="instructions">Click And Drag To Control The Animation</div>
     </div>
